@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MD-Jobs | Student Job Board Magdeburg</title>
+    <style>
+        /* CSS RESET & VARIABLES */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        :root {
+            --primary: #0066cc;
+            --secondary: #2bc48a;
+            --dark: #222222;
+            --light: #f4f6f9;
+            --white: #ffffff;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* NAVIGATION BAR */
+        header {
+            background-color: var(--white);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        .logo span {
+            color: var(--secondary);
+        }
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        nav ul li {
+            margin-left: 20px;
+        }
+        nav ul li a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        nav ul li a:hover {
+            color: var(--primary);
+        }
+
+        /* SECTIONS GENERAL */
+        section {
+            padding: 80px 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 4px;
+            background-color: var(--secondary);
+            margin: 10px auto 0 auto;
+            border-radius: 2px;
+        }
+
+        /* HERO SECTION */
+        #hero {
+            background: linear-gradient(135deg, rgba(0,102,204,0.9), rgba(43,196,138,0.8)), url('https://unsplash.com') no-repeat center center/cover;
+            color: var(--white);
+            text-align: center;
+            padding: 100px 20px;
+            max-width: 100%;
+        }
+        #hero h1 {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+        #hero p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+        .search-box {
+            background-color: var(--white);
+            padding: 15px;
+            border-radius: 8px;
+            display: inline-flex;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .search-box input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            outline: none;
+        }
+        .search-box button {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 10px 25px;
+            margin-left: 10px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .search-box button:hover {
+            background-color: #0052a3;
+        }
+
+        /* INFO & SERVICES SECTION */
+        #services .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+        .service-card {
+            background-color: var(--white);
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0,102,204,0.15);
+        }
+        .service-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        .service-card h3 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        .badge-click {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--primary);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* MODAL POPUP WINDOW (NEW STYLES) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background-color: var(--white);
+            padding: 40px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #aaa;
+            transition: color 0.2s;
+        }
+        .close-modal:hover {
+            color: var(--dark);
+        }
+        .modal-content h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .guide-step {
+            margin-bottom: 15px;
+            padding-left: 15px;
+            border-left: 3px solid var(--secondary);
+        }
+        .guide-step h4 {
+            color: var(--dark);
+            margin-bottom: 3px;
+        }
+        .guide-step p {
+            font-size: 14px;
+            color: #555;
+        }
+
+        /* JOBS SECTION */
+        #jobs {
+            background-color: var(--white);
+            max-width: 100%;
+        }
+        .jobs-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .job-card {
+            border: 1px solid #e1e8ed;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: box-shadow 0.3s;
+        }
+        .job-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .job-details h3 {
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        .company-name {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .job-tags span {
+            background-color: var(--light);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-right: 8px;
+            color: #555;
+            display: inline-block;
+        }
+        .job-tags span.lang-tag {
+            background-color: #e6f2ff;
+            color: var(--primary);
+            font-weight: bold;
+        }
+        .apply-btn {
+            background-color: var(--secondary);
+            color: var(--white);
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .apply-btn:hover {
+            background-color: #22a673;
+        }
+
+        /* ABOUT SECTION */
+        #about p {
+            max-width: 800px;
+            margin: 0 auto 20px auto;
+            text-align: center;
+            font-size: 17px;
+            color: #555;
+        }
+
+        /* CONTACT SECTION */
+        #contact {
+            background-color: var(--light);
+        }
+        .contact-form {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: var(--white);
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            outline: none;
+        }
+        .form-group textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        .submit-btn {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            font-size: 16px;
+        }
+        .submit-btn:hover {
+            background-color: #0052a3;
+        }
+
+        /* FOOTER */
+        footer {
+            background-color: var(--dark);
+            color: var(--white);
+            text-align: center;
+            padding: 30px 20px;
+            font-size: 14px;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 768px) {
+            .nav-container { display: block; text-align: center; }
+            nav ul { justify-content: center; margin-top: 15px; }
+            nav ul li { margin: 0 10px; }
+            .search-box { flex-direction: column; }
+            .search-box button { margin-left: 0; margin-top: 10px; width: 100%; }
+            .job-card { flex-direction: column; align-items: flex-start; }
+            .apply-btn { margin-top: 15px; width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">MD-<span>Jobs</span></a>
+            <nav>
+                <ul>
+                    <li><a href="#hero">Home</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#jobs">Find Jobs</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="hero">
+        <h1>Student Jobs in Magdeburg</h1>
+        <p>Connecting International Students with English & German speaking part-time opportunities</p>
+        <div class="search-box">
+            <input type="text" id="jobSearch" placeholder="Try 'English', 'HiWi', 'Warehouse'...">
+            <button onclick="simulateSearch()">Search</button>
+        </div>
+    </section>
+
+    <!-- SERVICES / INFO SECTION -->
+    <section id="services">
+        <h2 class="section-title">Our Free Services</h2>
+        <div class="grid">
+            <!-- TARGET CLICK ELEMENT -->
+            <div class="service-card" onclick="openGuideModal()">
+                <div class="service-icon">🌍</div>
+                <h3>English Filter Guide</h3>
+                <p>Easily find jobs that require little to no German language knowledge.</p>
+                <span class="badge-click">➔ Click to Read Guide</span>
+            </div>
+            
+            <div class="service-card">
+                <div class="service-icon">🎓</div>
+                <h3>University Network</h3>
+                <p>Direct links to OVGU and h2 campus research assistant positions (HiWi).</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">📜</div>
+                <h3>Visa Compliance</h3>
+                <p>All listings strictly respect the 140-day working limit for international students.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE MODAL OVERLAY (THE POPUP GUIDE) -->
+    <div class="modal-overlay" id="guideModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeGuideModal()">&times;</span>
+            <h2>🌍 English-Speaking Job Guide</h2>
+            <p style="margin-bottom: 20px; color: #666;">Securing a student job in Magdeburg without fluent German is completely possible if you target the right niches:</p>
+            
+            <div class="guide-step">
+                <h4>1. Focus on Academic Research (HiWi)</h4>
+                <p>Universities like OVGU rely heavily on English. Look up department notice boards for data entry, lab assistance, or programming roles.</p>
+            </div>
+
+            <div class="guide-step">
+                <h4>2. International Logistics & Warehousing</h4>
+                <p>Major global shipping hubs around Saxony-Anhalt hire large student teams where English or basic communication skills are fully accepted.</p>
+            </div>
+
+            <div class="guide-step">
+                <h4>3. Use Specific Keywords</h4>
+                <p>When using our main job engine below, always search specifically for keywords like <b>"English"</b>, <b>"No German"</b>, or <b>"International"</b>.</p>
+            </div>
+
+            <div class="guide-step">
+                <h4>4. Hospitality & Delivery Sectors</h4>
+                <p>Irish Pubs, international restaurants, and app-based bike delivery companies in Magdeburg look for reliable staff regardless of language barriers.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JOB LISTINGS SECTION -->
+    <section id="jobs">
+        <div class="jobs-container">
+            <h2 class="section-title">Available Positions in Magdeburg</h2>
+            
+            <!-- Job Card 1 -->
+            <div class="job-card" data-keyword="hiwi research english university">
+                <div class="job-details">
+                    <h3>Research Assistant (HiWi) - Data Analytics</h3>
+                    <div class="company-name">Otto von Guericke University Magdeburg</div>
+                    <div class="job-tags">
+                        <span class="lang-tag">English OK</span>
+                        <span>12-19 hrs/week</span>
+                        <span>On Campus</span>
+                    </div>
+                </div>
+                <a href="mailto:careers@ovgu.de?subject=Application for HiWi Position" class="apply-btn">Apply Now</a>
+            </div>
+
+            <!-- Job Card 2 -->
+            <div class="job-card" data-keyword="english warehouse logistics amazon bar">
+                <div class="job-details">
+                    <h3>Warehouse Fulfillment Assistant</h3>
+                    <div class="company-name">Magdeburg Logistics Center</div>
+                    <div class="job-tags">
+                        <span class="lang-tag">No German Required</span>
+                        <span>Flexible Shifts</span>
+                        <span>€14.50 / hr</span>
+                    </div>
+                </div>
+                <a href="mailto:jobs@md-logistics.de?subject=Application: Warehouse Staff" class="apply-btn">Apply Now</a>
+            </div>
+
+            <!-- Job Card 3 -->
+            <div class="job-card" data-keyword="german service waiter cafe hotel center">
+                <div class="job-details">
+                    <h3>Service Staff / Barista</h3>
+                    <div class="company-name">Hasselbachplatz Café Bistro</div>
+                    <div class="job-tags">
+                        <span>Basic German (A2)</span>
+                        <span>Weekend Work</span>
+                        <span>Tips Included</span>
+                    </div>
+                </div>
+                <a href="mailto:contact@hassel-cafe.de?subject=Bistro Job Application" class="apply-btn">Apply Now</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about">
+        <h2 class="section-title">About the Project</h2>
+        <p>
+            This website is a university project designed specifically to support international students moving to Magdeburg. Finding employment without fluent German language skills can be challenging.
+        </p>
+        <p>
+            Our mission is to aggregate student-friendly workplaces around the city, promoting local integration and helping students financially secure their stay during their academic journey.
+        </p>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact">
+        <h2 class="section-title">Get In Touch</h2>
+        <div class="contact-form">
+            <form onsubmit="alert('Thank you! Your message was simulated successfully.'); return false;">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" required placeholder="student@ovgu.de">
+                </div>
+                <div class="form-group">
+                    <label>Message</label>
+                    <textarea required placeholder="How can we help you?"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 MD-Jobs Project. Built for University Presentation Purposes. All Rights Reserved.</p>
+    </footer>
+
+    <!-- INTERACTIVE JAVASCRIPT FOR PRESENTATION -->
+    <script>
+        // LIVE SEARCH MECHANISM
+        function simulateSearch() {
+            var input = document.getElementById('jobSearch').value.toLowerCase();
+            var cards = document.getElementsByClassName('job-card');
+            
+            for (var i = 0; i < cards.length; i++) {
+                var keywords = cards[i].getAttribute('data-keyword');
+                if (keywords.includes(input) || input === "") {
+                    cards[i].style.display = "flex";
+                } else {
+                    cards[i].style.display = "none";
+                }
+            }
+        }
+        
+        document.getElementById('jobSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                simulateSearch();
+            }
+        });
+
+        // POPUP MODAL MECHANISM (NEW FUNCTIONS)
+        function openGuideModal() {
+            document.getElementById('guideModal').classList.add('active');
+        }
+
+        function closeGuideModal() {
+            document.getElementById('guideModal').classList.remove('active');
+        }
+
+        // Close modal automatically if user clicks on the dark background
+        window.onclick = function(event) {
+            var modal = document.getElementById('guideModal');
+            if (event.target == modal) {
+                modal.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
